@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医疗问诊模拟系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🏥</span>
+                <h1>医疗问诊模拟系统</h1>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="consultation">
+                    <span class="tab-icon">👨‍⚕️</span>
+                    <span>问诊</span>
+                </button>
+                <button class="nav-tab" data-tab="examination">
+                    <span class="tab-icon">🔬</span>
+                    <span>检查</span>
+                </button>
+                <button class="nav-tab" data-tab="prescription">
+                    <span class="tab-icon">💊</span>
+                    <span>开药</span>
+                </button>
+                <button class="nav-tab" data-tab="medical-record">
+                    <span class="tab-icon">📋</span>
+                    <span>病历</span>
+                </button>
+            </nav>
+            <div class="header-actions">
+                <button id="endConsultationBtn" class="btn btn-success" disabled>
+                    <span>✅</span> 结束诊疗
+                </button>
+                <button id="newPatientBtn" class="btn btn-primary">
+                    <span>🔄</span> 新患者
+                </button>
+                <button id="resetBtn" class="btn btn-secondary">
+                    <span>🗑️</span> 重置
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 患者信息栏 -->
+            <aside class="patient-info-panel">
+                <div class="panel-header">
+                    <h3>患者信息</h3>
+                </div>
+                <div id="patientInfo" class="patient-info-content">
+                    <div class="empty-state">
+                        <span class="empty-icon">👤</span>
+                        <p>暂无患者</p>
+                        <p class="empty-hint">点击"新患者"开始问诊</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 动态内容区 -->
+            <section class="content-area">
+                <!-- 问诊标签页 -->
+                <div id="consultationTab" class="tab-content active">
+                    <div class="chat-container">
+                        <div id="chatMessages" class="chat-messages">
+                            <div class="welcome-message">
+                                <div class="welcome-icon">🏥</div>
+                                <h2>欢迎使用医疗问诊模拟系统</h2>
+                                <p>点击右上角"新患者"按钮开始模拟问诊</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chatInput" placeholder="输入问诊问题..." disabled>
+                            <button id="sendBtn" class="btn btn-primary" disabled>
+                                <span>发送</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 检查标签页 -->
+                <div id="examinationTab" class="tab-content">
+                    <div class="examination-container">
+                        <div class="examination-form">
+                            <h3>开具检查单</h3>
+                            <div class="form-group">
+                                <label>检查项目</label>
+                                <select id="examTypeSelect">
+                                    <option value="">请选择检查项目</option>
+                                </select>
+                            </div>
+                            <div id="bodyPartGroup" class="form-group hidden">
+                                <label>检查部位</label>
+                                <select id="bodyPartSelect">
+                                    <option value="">请选择检查部位</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button id="addExamBtn" class="btn btn-primary" disabled>
+                                    <span>➕</span> 添加检查
+                                </button>
+                            </div>
+                        </div>
+                        <div class="examination-list">
+                            <h3>已开检查单</h3>
+                            <div id="examListContent">
+                                <div class="empty-state">
+                                    <span class="empty-icon">🔬</span>
+                                    <p>暂无检查单</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 开药标签页 -->
+                <div id="prescriptionTab" class="tab-content">
+                    <div class="prescription-container">
+                        <div class="medicine-selection">
+                            <h3>药品选择</h3>
+                            <div class="search-box">
+                                <input type="text" id="medicineSearch" placeholder="搜索药品名称...">
+                                <button id="searchMedicineBtn" class="btn btn-secondary">🔍</button>
+                            </div>
+                            <div class="medicine-categories">
+                                <div id="medicineCategories" class="category-tabs">
+                                    <!-- 动态生成 -->
+                                </div>
+                                <div id="medicineList" class="medicine-list">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="prescription-form">
+                            <h3>处方单</h3>
+                            <div class="form-group">
+                                <label>诊断</label>
+                                <input type="text" id="diagnosisInput" placeholder="请输入诊断">
+                            </div>
+                            <div id="prescriptionItems" class="prescription-items">
+                                <div class="empty-state">
+                                    <span class="empty-icon">💊</span>
+                                    <p>请从左侧选择药品</p>
+                                </div>
+                            </div>
+                            <div class="prescription-summary">
+                                <div class="summary-row">
+                                    <span>药品总数:</span>
+                                    <span id="totalMedicines">0</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>总计:</span>
+                                    <span id="totalPrice">¥0.00</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>医嘱</label>
+                                <div class="dosage-fields">
+                                    <div class="dosage-row">
+                                        <label>每日次数</label>
+                                        <select id="dosageFrequency">
+                                            <option value="1">每日1次</option>
+                                            <option value="2">每日2次</option>
+                                            <option value="3" selected>每日3次</option>
+                                            <option value="4">每日4次</option>
+                                        </select>
+                                    </div>
+                                    <div class="dosage-row">
+                                        <label>每次用量</label>
+                                        <input type="number" id="dosageAmount" value="1" min="1" max="10">
+                                        <select id="dosageUnit">
+                                            <option value="片" selected>片</option>
+                                            <option value="粒">粒</option>
+                                            <option value="袋">袋</option>
+                                            <option value="ml">ml</option>
+                                        </select>
+                                    </div>
+                                    <div class="dosage-row">
+                                        <label>服用时间</label>
+                                        <select id="dosageTime">
+                                            <option value="饭前" selected>饭前</option>
+                                            <option value="饭后">饭后</option>
+                                            <option value="空腹">空腹</option>
+                                            <option value="睡前">睡前</option>
+                                        </select>
+                                    </div>
+                                    <div class="dosage-row">
+                                        <label>疗程</label>
+                                        <input type="number" id="dosageDuration" value="7" min="1" max="30">
+                                        <span>天</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>医嘱备注</label>
+                                <textarea id="prescriptionNotes" rows="3" placeholder="请输入医嘱备注..."></textarea>
+                            </div>
+                            <button id="savePrescriptionBtn" class="btn btn-primary btn-block" disabled>
+                                <span>💾</span> 保存处方
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 病历标签页 - 完全重写 -->
+                <div id="medicalRecordTab" class="tab-content">
+                    <div class="medical-record-container">
+                        <!-- 左侧：病历列表 -->
+                        <div class="record-sidebar">
+                            <div class="sidebar-header">
+                                <h3>📋 病历列表</h3>
+                                <span id="recordCount" class="record-count">0条</span>
+                            </div>
+                            <div id="recordList" class="record-list">
+                                <div class="empty-state">
+                                    <span class="empty-icon">📝</span>
+                                    <p>暂无病历</p>
+                                </div>
+                            </div>
+                            <div class="sidebar-footer">
+                                <button id="newRecordBtn" class="btn btn-primary btn-sm">➕ 新建</button>
+                                <button id="exportRecordsBtn" class="btn btn-secondary btn-sm">📥 导出</button>
+                                <button id="clearAllBtn" class="btn btn-danger btn-sm">🗑️ 清空</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧：病历编辑 -->
+                        <div class="record-editor">
+                            <div class="editor-header">
+                                <h3>门诊病历</h3>
+                                <div class="editor-status">
+                                    <span id="recordStatus">💾 本地</span>
+                                </div>
+                                <button id="saveRecordBtn" class="btn btn-primary">
+                                    保存病历
+                                </button>
+                            </div>
+                            
+                            <div class="record-paper">
+                                <!-- 病历头部 -->
+                                <div class="record-header-section">
+                                    <div class="record-row">
+                                        <label>姓名：</label>
+                                        <input type="text" id="mrName" placeholder="请输入姓名">
+                                        <label>性别：</label>
+                                        <select id="mrGender">
+                                            <option value="">选择</option>
+                                            <option value="男">男</option>
+                                            <option value="女">女</option>
+                                        </select>
+                                        <label>年龄：</label>
+                                        <input type="number" id="mrAge" placeholder="年龄">
+                                        <label>日期：</label>
+                                        <span id="mrDate"></span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 主诉 -->
+                                <div class="record-section">
+                                    <label class="section-label">主诉</label>
+                                    <textarea id="mrChiefComplaint" rows="2" placeholder="请输入主诉..."></textarea>
+                                </div>
+                                
+                                <!-- 现病史 -->
+                                <div class="record-section">
+                                    <label class="section-label">现病史</label>
+                                    <textarea id="mrPresentIllness" rows="4" placeholder="请输入现病史..."></textarea>
+                                </div>
+                                
+                                <!-- 体格检查 -->
+                                <div class="record-section">
+                                    <label class="section-label">体格检查</label>
+                                    <div class="vitals-row">
+                                        <span>T: <input type="text" id="mrTemperature" value="36.5">℃</span>
+                                        <span>P: <input type="text" id="mrPulse" value="80">次/分</span>
+                                        <span>R: <input type="text" id="mrRespiration" value="20">次/分</span>
+                                        <span>BP: <input type="text" id="mrBloodPressure" value="120/80">mmHg</span>
+                                    </div>
+                                    <textarea id="mrPhysicalExam" rows="3" placeholder="其他体格检查..."></textarea>
+                                </div>
+                                
+                                <!-- 辅助检查 -->
+                                <div class="record-section">
+                                    <label class="section-label">辅助检查</label>
+                                    <textarea id="mrAuxiliary" rows="3" placeholder="辅助检查结果..."></textarea>
+                                </div>
+                                
+                                <!-- 诊断 -->
+                                <div class="record-section">
+                                    <label class="section-label">诊断</label>
+                                    <textarea id="mrDiagnosis" rows="3" placeholder="西医诊断..."></textarea>
+                                </div>
+                                
+                                <!-- 诊疗意见 -->
+                                <div class="record-section">
+                                    <label class="section-label">诊疗意见</label>
+                                    <textarea id="mrTreatment" rows="4" placeholder="诊疗计划和处理意见..."></textarea>
+                                </div>
+                                
+                                <!-- 医生签名 -->
+                                <div class="record-section">
+                                    <div class="signature-row">
+                                        <span>医生签名：</span>
+                                        <input type="text" id="mrDoctorSignature" class="signature-input" placeholder="点击输入签名">
+                                        <span class="date-place">日期：</span>
+                                        <input type="date" id="mrSignatureDate" class="date-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 检查结果弹窗 -->
+        <div id="examResultModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>检查结果</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div id="examResultContent" class="modal-body">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 处方详情弹窗 -->
+        <div id="prescriptionModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>处方详情</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div id="prescriptionDetailContent" class="modal-body">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
